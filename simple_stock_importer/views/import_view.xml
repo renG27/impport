@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_simple_import_search" model="ir.ui.view">
+        <field name="name">simple.stock.import.search</field>
+        <field name="model">simple.stock.import</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ref_name"/>
+                <field name="po_source"/>
+                <filter string="Pending" name="pending" domain="[('state','=','draft')]"/>
+                <filter string="Failed" name="failed" domain="[('state','=','error')]"/>
+                <group expand="1" string="Group By">
+                    <filter string="Reference" name="grp_ref" context="{'group_by':'ref_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_server_execute_import" model="ir.actions.server">
+        <field name="name">Execute Import (Process Selected)</field>
+        <field name="model_id" ref="model_simple_stock_import"/>
+        <field name="binding_model_id" ref="model_simple_stock_import"/>
+        <field name="state">code</field>
+        <field name="code">
+            records.action_execute()
+        </field>
+    </record>
+
+    <record id="view_simple_import_tree" model="ir.ui.view">
+        <field name="name">simple.stock.import.tree</field>
+        <field name="model">simple.stock.import</field>
+        <field name="arch" type="xml">
+            <tree string="Simple Import" editable="top" limit="500"
+                  decoration-danger="state=='error'" 
+                  decoration-success="state=='done'">
+                
+                <field name="ref_name"/>
+                <field name="po_source"/>
+                <field name="partner_id" optional="show"/>
+                <field name="djbc_no" optional="hide"/>
+                
+                <field name="scheduled_date" optional="show" string="Plan Date"/>
+                <field name="target_actual_date" optional="show" decoration-bf="1" string="Actual Date"/>
+                
+                <field name="product_id"/>
+                <field name="done_qty"/>
+                
+                <field name="state" readonly="1" widget="badge" 
+                       decoration-info="state=='draft'" 
+                       decoration-success="state=='done'" 
+                       decoration-danger="state=='error'"/>
+                       
+                <field name="log_info" optional="show"/>
+                <field name="picking_id" optional="show" widget="many2one_button"/>
+                
+                </tree>
+        </field>
+    </record>
+
+    <record id="action_simple_import" model="ir.actions.act_window">
+        <field name="name">Simple Stock Import</field>
+        <field name="res_model">simple.stock.import</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+
+    <menuitem id="menu_simple_import" 
+              name="Simple Import Tool" 
+              parent="stock.menu_stock_warehouse_mgmt" 
+              action="action_simple_import" 
+              sequence="300"/>
+</odoo>
